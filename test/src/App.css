@@ -1,0 +1,410 @@
+/* ── Reset & Variables ─────────────────────────────────────────────────────── */
+@import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Syne:wght@700;800&display=swap");
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:        #0b0d12;
+  --surface:   #12151e;
+  --border:    rgba(255, 255, 255, 0.07);
+  --text:      #e4e6f0;
+  --muted:     rgba(228, 230, 240, 0.45);
+  --red:       #ff6b6b;
+  --teal:      #4ecdc4;
+  --gold:      #ffd166;
+  --radius:    18px;
+  --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: "JetBrains Mono", monospace;
+  min-height: 100vh;
+}
+
+/* ── App Shell ─────────────────────────────────────────────────────────────── */
+.app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* ── Header ────────────────────────────────────────────────────────────────── */
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.25rem 2rem;
+  border-bottom: 1px solid var(--border);
+  background: rgba(11, 13, 18, 0.85);
+  backdrop-filter: blur(12px);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.header-title {
+  font-family: "Syne", sans-serif;
+  font-size: 1.3rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  background: linear-gradient(135deg, #ffffff 0%, #a0a8c0 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.live-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #2ecc71;
+  box-shadow: 0 0 0 0 rgba(46, 204, 113, 0.5);
+  animation: pulse-dot 1.8s infinite;
+}
+
+@keyframes pulse-dot {
+  0%   { box-shadow: 0 0 0 0 rgba(46, 204, 113, 0.5); }
+  70%  { box-shadow: 0 0 0 8px rgba(46, 204, 113, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(46, 204, 113, 0); }
+}
+
+.header-device {
+  font-size: 0.75rem;
+  color: var(--muted);
+  letter-spacing: 0.08em;
+}
+
+/* ── Dashboard Grid ────────────────────────────────────────────────────────── */
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1.5rem;
+  padding: 2rem;
+  flex: 1;
+  align-content: start;
+}
+
+/* ── Shared card base ──────────────────────────────────────────────────────── */
+.sensor-card,
+.led-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  transition: transform var(--transition), box-shadow var(--transition);
+  position: relative;
+  overflow: hidden;
+}
+
+.sensor-card::before,
+.led-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius);
+  opacity: 0;
+  transition: opacity var(--transition);
+  pointer-events: none;
+}
+
+.sensor-card:hover,
+.led-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.5);
+}
+
+/* ── Sensor Card ───────────────────────────────────────────────────────────── */
+.sensor-card {
+  --accent: #fff;
+  border-top: 2px solid var(--accent);
+}
+
+.sensor-card::before {
+  background: radial-gradient(circle at top left, color-mix(in srgb, var(--accent) 12%, transparent), transparent 65%);
+  opacity: 1;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.card-icon {
+  font-size: 1.5rem;
+  filter: drop-shadow(0 0 8px var(--accent));
+}
+
+.card-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.card-label {
+  font-family: "Syne", sans-serif;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--muted);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.threshold-badge {
+  font-size: 0.68rem;
+  color: var(--muted);
+  background: rgba(255,255,255,0.06);
+  padding: 2px 8px;
+  border-radius: 20px;
+  width: fit-content;
+}
+
+.threshold-badge.over {
+  color: var(--gold);
+  background: rgba(255, 209, 102, 0.12);
+}
+
+.card-value {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  margin-bottom: 0.75rem;
+}
+
+.value-number {
+  font-size: 3rem;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--accent);
+  text-shadow: 0 0 24px color-mix(in srgb, var(--accent) 50%, transparent);
+  transition: color 0.3s;
+}
+
+.value-unit {
+  font-size: 1.1rem;
+  color: var(--muted);
+  margin-bottom: 0.3rem;
+}
+
+.alert-banner {
+  background: rgba(255, 209, 102, 0.1);
+  border: 1px solid rgba(255, 209, 102, 0.3);
+  color: var(--gold);
+  font-size: 0.75rem;
+  padding: 0.4rem 0.75rem;
+  border-radius: 8px;
+  margin-bottom: 0.75rem;
+  letter-spacing: 0.04em;
+  animation: flash 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes flash {
+  from { opacity: 0.7; }
+  to   { opacity: 1;   }
+}
+
+.sensor-card.alert {
+  border-top-color: var(--gold);
+  box-shadow: 0 0 0 1px rgba(255, 209, 102, 0.15);
+}
+
+.chart-wrap {
+  margin-top: 0.5rem;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.chart-tooltip {
+  background: rgba(18, 21, 30, 0.95);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.5rem 0.75rem;
+}
+
+.tooltip-time {
+  font-size: 0.65rem;
+  color: var(--muted);
+  margin-bottom: 0.2rem;
+}
+
+.tooltip-value {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.tooltip-unit {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+/* ── LED Card ──────────────────────────────────────────────────────────────── */
+.led-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+  border-top: 2px solid var(--border);
+  transition: border-color var(--transition), transform var(--transition), box-shadow var(--transition);
+}
+
+.led-card.on {
+  border-top-color: var(--gold);
+}
+
+.led-header {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.led-label {
+  font-family: "Syne", sans-serif;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--muted);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.led-status-pill {
+  font-size: 0.7rem;
+  padding: 3px 12px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--muted);
+  letter-spacing: 0.1em;
+  transition: background var(--transition), color var(--transition);
+}
+
+.led-status-pill.on {
+  background: rgba(255, 209, 102, 0.15);
+  color: var(--gold);
+}
+
+.led-orb-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  cursor: pointer;
+  padding: 0.5rem;
+}
+
+.led-orb {
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, rgba(255,255,255,0.12), rgba(255,255,255,0.02));
+  border: 2px solid rgba(255,255,255,0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  transition: border-color var(--transition);
+}
+
+.led-card.on .led-orb {
+  border-color: rgba(255, 209, 102, 0.4);
+  box-shadow: 0 0 32px rgba(255, 209, 102, 0.3), inset 0 0 24px rgba(255, 209, 102, 0.1);
+}
+
+.led-inner {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #2a2d3a;
+  border: 2px solid rgba(255,255,255,0.1);
+  transition: background var(--transition), box-shadow var(--transition);
+}
+
+.led-card.on .led-inner {
+  background: var(--gold);
+  box-shadow: 0 0 16px var(--gold), 0 0 32px rgba(255, 209, 102, 0.5);
+}
+
+.led-glow {
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 209, 102, 0.15), transparent 70%);
+  animation: glow-pulse 1.5s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+@keyframes glow-pulse {
+  from { opacity: 0.6; transform: scale(0.95); }
+  to   { opacity: 1;   transform: scale(1.05); }
+}
+
+.led-hint {
+  font-size: 0.68rem;
+  color: var(--muted);
+  letter-spacing: 0.04em;
+}
+
+.led-btn {
+  width: 100%;
+  padding: 0.65rem 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: rgba(255,255,255,0.04);
+  color: var(--muted);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.82rem;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+
+.led-btn:hover {
+  background: rgba(255,255,255,0.09);
+  color: var(--text);
+}
+
+.led-btn.on {
+  background: rgba(255, 209, 102, 0.1);
+  border-color: rgba(255, 209, 102, 0.35);
+  color: var(--gold);
+}
+
+.led-btn.on:hover {
+  background: rgba(255, 209, 102, 0.18);
+}
+
+/* ── Footer ────────────────────────────────────────────────────────────────── */
+.app-footer {
+  text-align: center;
+  padding: 1rem 2rem;
+  font-size: 0.68rem;
+  color: rgba(228, 230, 240, 0.2);
+  letter-spacing: 0.08em;
+  border-top: 1px solid var(--border);
+}
+
+/* ── Responsive ────────────────────────────────────────────────────────────── */
+@media (max-width: 640px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+    padding: 1rem;
+    gap: 1rem;
+  }
+
+  .app-header {
+    padding: 1rem;
+  }
+
+  .value-number {
+    font-size: 2.4rem;
+  }
+}
